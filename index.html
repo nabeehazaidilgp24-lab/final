@@ -83,6 +83,8 @@
   </div>
 
   <script>
+    let wasFull = false; // tracks if bin was already full
+
     const API_ENDPOINT = 'https://iot.roboninja.in/index.php?action=read&UID=NZ10&D2';
 
     const lastUpdateEl = document.getElementById('lastUpdate');
@@ -106,20 +108,25 @@
       }
     }
 
-    function updateUI(sensor){
-      if(sensor === 1){
-        // FULL
-        stateTextEl.textContent = 'FULL';
-        indicatorEl.className = 'indicator red blink';
-        indicatorEl.textContent = 'FULL';
-        sendPushNotification();
-      } else {
-        // EMPTY
-        stateTextEl.textContent = 'EMPTY';
-        indicatorEl.className = 'indicator green';
-        indicatorEl.textContent = 'EMPTY';
-      }
+function updateUI(sensor){
+  if(sensor === 1){
+    // FULL
+    stateTextEl.textContent = 'FULL';
+    indicatorEl.className = 'indicator red blink';
+    indicatorEl.textContent = 'FULL';
+
+    if(!wasFull){ // only notify once when it becomes full
+      sendPushNotification();
+      wasFull = true;
     }
+  } else {
+    // EMPTY
+    stateTextEl.textContent = 'EMPTY';
+    indicatorEl.className = 'indicator green';
+    indicatorEl.textContent = 'EMPTY';
+    wasFull = false; // reset tracker when bin is empty
+  }
+}
 
     // Push notification
     async function sendPushNotification(){
